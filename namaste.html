@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Namaste Robot Controller</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a0533 0%, #2d1b69 50%, #11998e 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      padding: 48px 40px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      max-width: 380px;
+      width: 90%;
+    }
+
+    .emoji {
+      font-size: 72px;
+      margin-bottom: 16px;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      opacity: 0.75;
+      font-size: 14px;
+      margin-bottom: 36px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      border: none;
+      color: white;
+      padding: 18px 48px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(240, 90, 250, 0.4);
+      letter-spacing: 1px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(240, 90, 250, 0.6);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status {
+      margin-top: 24px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: none;
+      line-height: 1.5;
+      transition: opacity 0.3s ease;
+    }
+
+    .status.show { display: block; }
+
+    .footer {
+      margin-top: 32px;
+      font-size: 12px;
+      opacity: 0.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="emoji">🙏</span>
+    <h1>Namaste Robot</h1>
+    <p class="subtitle">
+      Press the button to perform the<br>
+      traditional Namaste gesture
+    </p>
+
+    <button class="btn" id="namasteBtn" onclick="triggerNamaste()">
+      🙏 &nbsp;Namaste!
+    </button>
+
+    <div class="status" id="statusBox">Performing gesture...</div>
+
+    <p class="footer">Connected via Wi-Fi AP · 192.168.4.1</p>
+  </div>
+
+  <script>
+    function triggerNamaste() {
+      const btn    = document.getElementById('namasteBtn');
+      const status = document.getElementById('statusBox');
+
+      // Disable button and show status
+      btn.disabled    = true;
+      btn.textContent = '⏳  Performing...';
+      status.className = 'status show';
+      status.textContent = '🙏 Performing Namaste gesture, please wait...';
+
+      fetch('/namaste')
+        .then(response => response.text())
+        .then(message => {
+          status.textContent = '✅ ' + message;
+          // Re-enable button after gesture completes
+          setTimeout(() => {
+            btn.disabled    = false;
+            btn.textContent = '🙏 \u00a0Namaste!';
+            status.className = 'status';
+          }, 3500);
+        })
+        .catch(error => {
+          status.textContent = '❌ Connection error. Please retry.';
+          btn.disabled    = false;
+          btn.textContent = '🙏 \u00a0Namaste!';
+        });
+    }
+  </script>
+</body>
+</html>
